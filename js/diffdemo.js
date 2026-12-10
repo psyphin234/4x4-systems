@@ -546,39 +546,39 @@ window.SYS_DIFFDEMO = (function () {
   // ---------------------------------------------------------------- camera: behind the axle, drag to turn, scroll to zoom
   const target = new T.Vector3(0, 0.5, 0.15);
   const sph = new T.Spherical().setFromVector3(new T.Vector3(-0.75, 1.3, -2.75).sub(target));
+  let back = 1; // how far the camera steps back on a tall, narrow picture (SYS_VIEW.fit)
   function stepCamera() {
-    camera.position.setFromSpherical(sph).add(target);
+    camera.position.setFromSpherical(new T.Spherical(sph.radius * back, sph.phi, sph.theta)).add(target);
     camera.lookAt(target);
   }
 
+  function zoom(f) {
+    sph.radius = Math.min(8, Math.max(1.2, sph.radius * f));
+    if (!running) frame(0);
+  }
+
   function setUpOrbit() {
-    let drag = null;
-    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      sph.theta -= (e.clientX - drag.x) * 0.008;
-      sph.phi = Math.min(1.5, Math.max(0.2, sph.phi - (e.clientY - drag.y) * 0.008));
-      drag.x = e.clientX; drag.y = e.clientY;
-      if (!running) frame(0);
+    window.SYS_VIEW.orbit(canvas, {
+      turn: (dx, dy) => {
+        sph.theta -= dx * 0.008;
+        sph.phi = Math.min(1.5, Math.max(0.2, sph.phi - dy * 0.008));
+        if (!running) frame(0);
+      },
+      zoom: zoom
     });
-    canvas.addEventListener("pointerup", () => { drag = null; });
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      sph.radius = Math.min(8, Math.max(1.2, sph.radius * (1 + Math.sign(e.deltaY) * 0.1)));
-      if (!running) frame(0);
-    }, { passive: false });
+    window.SYS_VIEW.tools(box, zoom, resize);
   }
 
   function resize() {
     const wdt = box.clientWidth;
-    const hgt = Math.max(380, Math.min(wdt * 0.62, window.innerHeight * 0.6));
+    const hgt = box.classList.contains("is-full") ? box.clientHeight
+      : Math.max(Math.min(380, window.innerHeight * 0.6), Math.min(wdt * 0.62, window.innerHeight * 0.6));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(wdt, hgt, false);
     fx.setSize(canvas.width, canvas.height);
     canvas.style.width = wdt + "px";
     canvas.style.height = hgt + "px";
-    camera.aspect = wdt / hgt;
-    camera.updateProjectionMatrix();
+    back = window.SYS_VIEW.fit(camera, wdt / hgt, 36, 1.6);
     if (result) frame(0);
   }
 

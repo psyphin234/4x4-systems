@@ -253,6 +253,7 @@
       "<div class=\"status-text\"><p class=\"status-head\"></p><p class=\"status-sub\"></p><div class=\"status-fix\"></div></div>";
     el.querySelector(".status-head").textContent = head;
     el.querySelector(".status-sub").textContent = sub;
+    viewStatus("view-status", r.status, head);
 
     const fix = el.querySelector(".status-fix");
     const options = C.suggest(state).slice(0, 4);
@@ -281,6 +282,13 @@
     }
   }
   let suggested = new Set();
+
+  // the status's headline, on the picture in full screen
+  function viewStatus(id, tone, text) {
+    const el = $(id);
+    el.className = "view-status view-status--" + tone;
+    el.textContent = text;
+  }
 
   // ---------------------------------------------------------------- update
   function update() {
@@ -424,6 +432,7 @@
       "<div class=\"status-text\"><p class=\"status-head\"></p><p class=\"status-sub\"></p></div>";
     el.querySelector(".status-head").textContent = head;
     el.querySelector(".status-sub").textContent = sub;
+    viewStatus("dd-view-status", r.moves ? "move" : "spin", head);
   }
 
   function ddUpdate() {

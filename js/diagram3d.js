@@ -1230,42 +1230,36 @@ window.SYS_DIAGRAM = (function () {
     // look the same on any slope instead of ending up behind a tyre.
     const aim = cam.target.clone().applyAxisAngle(X_AXIS, world.rotation.x);
     const ride = Math.min(1, Math.max(0, (3.2 - cam.sph.radius) / 1.2)) * world.rotation.x;
-    camera.position.setFromSpherical(cam.sph).applyAxisAngle(X_AXIS, ride).add(aim);
+    const far = new T.Spherical(cam.sph.radius * back, cam.sph.phi, cam.sph.theta); // stepped back on a narrow picture
+    camera.position.setFromSpherical(far).applyAxisAngle(X_AXIS, ride).add(aim);
     camera.up.set(0, 1, 0).applyAxisAngle(X_AXIS, ride);
     camera.lookAt(aim);
   }
 
+  function zoom(f) {
+    cam.goal = null;
+    cam.sph.radius = Math.min(10, Math.max(0.8, cam.sph.radius * f));
+    kick();
+  }
+
   function setUpOrbit() {
-    let drag = null;
-    canvas.addEventListener("pointerdown", (e) => {
-      drag = { x: e.clientX, y: e.clientY, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (drag) {
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-        drag.x = e.clientX; drag.y = e.clientY;
+    window.SYS_VIEW.orbit(canvas, {
+      turn: (dx, dy) => {
         cam.goal = null;
         cam.sph.theta -= dx * 0.008;
         cam.sph.phi = Math.min(1.45, Math.max(0.15, cam.sph.phi - dy * 0.008));
         kick();
-      } else {
+      },
+      zoom: zoom,
+      tap: (e) => { const w = pick(e); if (w && onWheelClick) onWheelClick(w); },
+      hover: (e) => {
+        if (e.pointerType !== "mouse") return;
         const w = pick(e);
         if (w !== hover) { hover = w; canvas.style.cursor = w ? "pointer" : "grab"; kick(); }
-      }
+      },
+      leave: () => { hover = null; kick(); }
     });
-    canvas.addEventListener("pointerup", (e) => {
-      if (drag && !drag.moved) { const w = pick(e); if (w && onWheelClick) onWheelClick(w); }
-      drag = null;
-    });
-    canvas.addEventListener("pointerleave", () => { hover = null; kick(); });
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      cam.goal = null;
-      cam.sph.radius = Math.min(10, Math.max(0.8, cam.sph.radius * (1 + Math.sign(e.deltaY) * 0.1)));
-      kick();
-    }, { passive: false });
+    window.SYS_VIEW.tools(box, zoom, resize);
   }
 
   const ray = new T.Raycaster(), mouse = new T.Vector2();
@@ -1647,16 +1641,17 @@ window.SYS_DIAGRAM = (function () {
     kickRaf = requestAnimationFrame(() => { kickRaf = 0; frame(0.05); if (cam.goal) kick(); });
   }
 
+  let back = 1; // how far the camera steps back on a tall, narrow picture (SYS_VIEW.fit)
   function resize() {
     const wdt = box.clientWidth;
-    const hgt = Math.max(420, Math.min(wdt * 0.72, window.innerHeight * 0.8));
+    const hgt = box.classList.contains("is-full") ? box.clientHeight
+      : Math.max(Math.min(420, window.innerHeight * 0.62), Math.min(wdt * 0.72, window.innerHeight * 0.8));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(wdt, hgt, false);
     fx.setSize(canvas.width, canvas.height);
     canvas.style.width = wdt + "px";
     canvas.style.height = hgt + "px";
-    camera.aspect = wdt / hgt;
-    camera.updateProjectionMatrix();
+    back = window.SYS_VIEW.fit(camera, wdt / hgt, 38, 1.4);
     if (result) frame(0);
   }
 

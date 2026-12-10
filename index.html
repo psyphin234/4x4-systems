@@ -79,15 +79,18 @@
       <div class="centre">
         <div class="status" id="status" role="status" aria-live="polite"></div>
         <div class="view-box">
-          <canvas id="view" aria-label="3D view of the drivetrain, animated: drag to turn it, scroll to zoom" role="img"></canvas>
-          <div class="views" id="views" role="group" aria-label="Zoom to">
-            <button type="button" data-view="all" aria-pressed="true">Whole drivetrain</button>
-            <button type="button" data-view="tcase" aria-pressed="false">Transfer case</button>
-            <button type="button" data-view="front" aria-pressed="false">Front diff</button>
-            <button type="button" data-view="rear" aria-pressed="false">Rear diff</button>
+          <canvas id="view" aria-label="3D view of the drivetrain, animated: drag to turn it, scroll or pinch to zoom" role="img"></canvas>
+          <div class="view-bar">
+            <div class="views" id="views" role="group" aria-label="Zoom to">
+              <button type="button" data-view="all" aria-pressed="true"><span class="long">Whole drivetrain</span><span class="short">Overview</span></button>
+              <button type="button" data-view="tcase" aria-pressed="false">Transfer case</button>
+              <button type="button" data-view="front" aria-pressed="false">Front diff</button>
+              <button type="button" data-view="rear" aria-pressed="false">Rear diff</button>
+            </div>
+            <div class="slope-pick" id="slope-seg" role="radiogroup" aria-labelledby="slope-label"><span class="slope-pick-label" id="slope-label">Slope</span></div>
           </div>
-          <div class="slope-pick" id="slope-seg" role="radiogroup" aria-labelledby="slope-label"><span class="slope-pick-label" id="slope-label">Slope</span></div>
-          <p class="view-hint">Drag to turn &middot; scroll to zoom &middot; click the ground under a wheel to change it</p>
+          <p class="view-status" id="view-status" aria-hidden="true"></p>
+          <p class="view-hint"><span class="hint-mouse">Drag to turn &middot; scroll to zoom &middot; click the ground under a wheel to change it</span><span class="hint-touch">Swipe sideways to turn &middot; pinch to zoom &middot; tap the ground to change it</span></p>
         </div>
         <ul class="legend" aria-label="Colour key">
           <li><span class="key key--flow"></span>Active: carrying drive (brighter = more)</li>
@@ -135,8 +138,9 @@
         <div class="centre">
           <div class="status" id="dd-status" role="status" aria-live="polite"></div>
           <div class="view-box">
-            <canvas id="dd-view" aria-label="3D view of one axle's diff between two wheels, animated: drag to turn it, scroll to zoom" role="img"></canvas>
-            <p class="view-hint">Drag to turn &middot; scroll to zoom</p>
+            <canvas id="dd-view" aria-label="3D view of one axle's diff between two wheels, animated: drag to turn it, scroll or pinch to zoom" role="img"></canvas>
+            <p class="view-status" id="dd-view-status" aria-hidden="true"></p>
+            <p class="view-hint"><span class="hint-mouse">Drag to turn &middot; scroll to zoom</span><span class="hint-touch">Swipe sideways to turn &middot; pinch to zoom</span></p>
           </div>
         </div>
 
@@ -232,6 +236,7 @@
   <script src="js/calc.js"></script>
   <script src="js/vendor/three.min.js"></script>
   <script src="js/shapes3d.js"></script>
+  <script src="js/view3d.js"></script>
   <script src="js/diagram3d.js"></script>
   <script src="js/diffdemo.js"></script>
   <script src="js/app.js"></script>

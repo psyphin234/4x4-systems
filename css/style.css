@@ -2978,7 +2978,7 @@ select:focus {
   background: #040817;
 }
 
-#view { display: block; touch-action: manipulation; }
+#view { display: block; }
 
 .legend {
   list-style: none;
@@ -3221,14 +3221,27 @@ select:focus {
 
 #view { display: block; width: 100%; }
 
-.views {
+/* the view buttons and the slope, along the top of the picture; the slope
+   drops under the view buttons when there isn't room beside them */
+.view-bar {
   position: absolute;
   top: 10px;
   left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+.view-bar > * { pointer-events: auto; }
+
+.views {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  z-index: 2;
 }
 
 .views button {
@@ -3258,8 +3271,9 @@ select:focus {
 
 .view-hint {
   position: absolute;
-  right: 12px;
-  bottom: 8px;
+  left: 12px;
+  right: 140px;
+  bottom: 10px;
   margin: 0;
   font-size: 0.75rem;
   color: rgba(168, 183, 214, 0.75);
@@ -3324,7 +3338,6 @@ select:focus {
 
 @media (max-width: 700px) {
   .setup-grid { grid-template-columns: 1fr; }
-  .view-hint { display: none; }
 }
 
 .tags3d.is-far .tag3d--small { display: none !important; }
@@ -3391,13 +3404,8 @@ select:focus {
 #wheel-grid .ground-swatch { width: 100%; height: auto; border-radius: 4px; }
 
 /* the slope: on the picture, top right, opposite the zoom buttons (owner, 2026-10-30: more visible) */
-.view-box { container-type: inline-size; }
 
 .slope-pick {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -3431,10 +3439,6 @@ select:focus {
 .slope-pick button[aria-checked="true"] { color: #031022; background: var(--accent); box-shadow: 0 0 12px rgba(76, 201, 255, 0.45); }
 .slope-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* not enough room beside the zoom buttons: under them */
-@container (max-width: 760px) {
-  .slope-pick { top: 48px; left: 10px; right: auto; }
-}
 
 .bench > .side { min-width: 0; }
 
@@ -3442,7 +3446,7 @@ select:focus {
 .diff-demo { margin-top: 36px; }
 .dd-intro { max-width: 75ch; margin: 0 0 14px; color: var(--text-muted); }
 .bench--diff { margin-top: 0; }
-#dd-view { display: block; width: 100%; touch-action: manipulation; }
+#dd-view { display: block; width: 100%; }
 
 .seg--dd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .seg--dd button { padding: 7px 4px; }
@@ -3465,3 +3469,135 @@ select:focus {
 .dd-tag-torque { font-size: 0.8rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
 .dd-tag-speed { font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.06em; }
 
+/* ------------------------------------------------------------ handling the 3D views on a phone (owner, 2026-12-10)
+   js/view3d.js: swipe sideways to turn (up and down still scrolls the page),
+   pinch to zoom, + / - and full screen on the picture. */
+.view-box canvas { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.view-box.is-full canvas { touch-action: none; }
+
+.hint-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
+}
+
+.view-tools {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.vt-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(11, 19, 48, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.vt-btn:hover { border-color: var(--text-muted); }
+.vt-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vt-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vt-full { color: var(--accent); }
+
+/* full screen: the picture over the whole page (the browser's own full screen where it has one) */
+.view-box.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+}
+.view-box.is-full #view, .view-box.is-full #dd-view { width: 100%; }
+html.has-full-view, html.has-full-view body { overflow: hidden; }
+/* a backdrop filter or clipping on a box round the picture would trap it inside that box */
+html.has-full-view .centre { -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
+.view-box.is-full .view-bar { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+.view-box.is-full .view-tools { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+.view-box.is-full .view-hint { display: none; }
+
+/* the status's headline, shown on the picture only in full screen */
+.view-status { display: none; }
+.view-box.is-full .view-status {
+  display: block;
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 0;
+  width: fit-content;
+  max-width: calc(100% - 160px);
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--tone, var(--border));
+  background: rgba(4, 8, 23, 0.82);
+  color: var(--tone, var(--text));
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+.view-status--move { --tone: var(--pass); }
+.view-status--spin, .view-status--bog { --tone: var(--fail); }
+
+/* held upright in full screen: the picture is small across, so suggest turning the phone */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .view-box.is-full .rotate-hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
+    transform: translateX(-50%);
+    z-index: 2;
+    margin: 0;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(11, 19, 48, 0.78);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+.views .short { display: none; }
+
+/* a narrow picture: smaller buttons and tags, so more of the drawing shows */
+@media (max-width: 560px) {
+  .views .long { display: none; }
+  .views .short { display: inline; }
+  .dd-tag-torque { font-size: 0.66rem; }
+  .dd-tag-speed { font-size: 0.54rem; }
+  .view-bar { top: 8px; left: 8px; right: 8px; gap: 5px; }
+  .views { gap: 4px; }
+  .views button { font-size: 0.68rem; padding: 4px 8px; }
+  .slope-pick { padding: 2px 2px 2px 9px; }
+  .slope-pick-label { font-size: 0.62rem; margin-right: 2px; }
+  .slope-pick button { font-size: 0.7rem; padding: 3px 8px; }
+  .slope-pick small { font-size: 0.64rem; }
+  .tag3d { font-size: 0.56rem; padding: 1px 5px; letter-spacing: 0.04em; }
+  .tag3d--small { font-size: 0.52rem; }
+  .tag3d-surface { font-size: 0.5rem; }
+  .tag3d-state { font-size: 0.6rem; }
+  .view-hint { font-size: 0.66rem; right: 130px; left: 8px; bottom: 8px; }
+  .view-tools { right: 8px; bottom: 8px; gap: 5px; }
+  .vt-btn { width: 36px; height: 36px; }
+}
