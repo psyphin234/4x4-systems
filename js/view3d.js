@@ -1,10 +1,11 @@
 /* 4x4 Systems Explained: what both 3D views share for handling them
    (owner, 2026-12-10: hard to check, turn and zoom on a phone).
 
-   orbit():  mouse: drag to turn, scroll to zoom, click. Touch: in the page a
-             finger swiped sideways turns the view and an up/down swipe still
-             scrolls the page (CSS touch-action: pan-y); two fingers pinch to
-             zoom. Full screen: one finger turns any way (touch-action: none).
+   orbit():  mouse: drag to turn, scroll to zoom, click. Touch: one finger
+             turns the view any way and two fingers pinch to zoom (CSS
+             touch-action: none); the page scrolls from outside the picture
+             (owner, 2026-12-14: with pan-y the page jumped up and down
+             whenever a turn started slightly up or down).
    tools():  the + / - zoom and full-screen buttons on the picture. Full screen
              uses the browser's own where it has one (not on iPhones) and
              always the .is-full class, which pins the picture over the page.
@@ -56,7 +57,7 @@ window.SYS_VIEW = (function () {
       else if (drag) { const p = [...pts.values()][0]; drag.x = p.x; drag.y = p.y; } // one finger left after a pinch: carry on turning from there
     }
     canvas.addEventListener("pointerup", (e) => up(e, true));
-    canvas.addEventListener("pointercancel", (e) => up(e, false)); // the browser took it to scroll the page
+    canvas.addEventListener("pointercancel", (e) => up(e, false)); // the browser took the gesture (e.g. a system swipe)
     canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && o.leave) o.leave(e); });
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();

@@ -3472,10 +3472,12 @@ select:focus {
 .dd-tag-speed { font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.06em; }
 
 /* ------------------------------------------------------------ handling the 3D views on a phone (owner, 2026-12-10)
-   js/view3d.js: swipe sideways to turn (up and down still scrolls the page),
-   pinch to zoom, + / - and full screen on the picture. */
-.view-box canvas { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.view-box.is-full canvas { touch-action: none; }
+   js/view3d.js: one finger turns the picture any way, two fingers pinch to zoom,
+   + / - and full screen on the picture. The page scrolls from outside the picture
+   (owner, 2026-12-14: with "touch-action: pan-y" the page jumped up and down
+   whenever a turn started slightly up or down). The main picture is at most 70%
+   of the screen's height, so there is always page to scroll by. */
+.view-box canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 .hint-touch { display: none; }
 @media (hover: none) and (pointer: coarse) {

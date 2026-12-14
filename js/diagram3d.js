@@ -1645,7 +1645,7 @@ window.SYS_DIAGRAM = (function () {
   function resize() {
     const wdt = box.clientWidth;
     const hgt = box.classList.contains("is-full") ? box.clientHeight
-      : Math.max(Math.min(420, window.innerHeight * 0.62), Math.min(wdt * 0.72, window.innerHeight * 0.8));
+      : Math.max(Math.min(420, window.innerHeight * 0.62), Math.min(wdt * 0.72, window.innerHeight * 0.7)); // at most 70% of the screen: one finger on the picture turns it, so leave page to scroll by
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(wdt, hgt, false);
     fx.setSize(canvas.width, canvas.height);
