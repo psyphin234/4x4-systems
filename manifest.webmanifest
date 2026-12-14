@@ -1,0 +1,15 @@
+{
+  "name": "4x4 Systems Explained (PsyPhin)",
+  "short_name": "4x4 Systems",
+  "description": "An interactive 3D look at how 4x4 systems work. Works offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#040817",
+  "theme_color": "#040817",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

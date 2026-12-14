@@ -1,3 +1,5 @@
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../fonts/inter-latin-var.woff2") format("woff2")}
+@font-face{font-family:"Sora";font-style:normal;font-weight:500 700;font-display:swap;src:url("../fonts/sora-latin-var.woff2") format("woff2")}
 /* 4x4 Systems Explained. Colours follow psyphin.co.za (css/style.css there);
    based on the SA Towing Check stylesheet, so the tools look the same: the navy
    "deep space" look shared by every PsyPhin site since 2026-10-18. */
@@ -3601,3 +3603,13 @@ html.has-full-view .centre { -webkit-backdrop-filter: none; backdrop-filter: non
   .view-tools { right: 8px; bottom: 8px; gap: 5px; }
   .vt-btn { width: 36px; height: 36px; }
 }
+
+/* ------------------------------------------------------------ offline: "Works offline" line + Add to home screen */
+.offline-line { color: var(--text-muted); font-size: 0.9rem; }
+.offline-line strong { color: var(--text); }
+.install { display: block; margin-top: 8px; }
+.install[hidden], .install-help[hidden] { display: none; }
+.install-button { font: inherit; font-size: 0.9rem; color: var(--accent); background: transparent; border: 1px solid rgba(76, 201, 255, 0.45); border-radius: 999px; padding: 6px 14px; min-height: 36px; margin: 0; cursor: pointer; }
+.install-button:hover { background: rgba(76, 201, 255, 0.12); }
+.install-help { display: block; margin-top: 6px; color: var(--text); }
+@media print { .offline-line { display: none; } }

@@ -28,13 +28,11 @@
   }
   </script>
   <meta name="theme-color" content="#040817">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
   <link rel="icon" href="favicon-192x192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="sys-page">
@@ -228,6 +226,7 @@
     <div class="wrap">
       <p><strong>For information only.</strong> Check your vehicle's handbook for its own systems.</p>
       <p>More 4x4 tools: <a href="https://tyres.psyphin.co.za/">4x4 Tyre Pressures</a> &middot; <a href="https://winching.psyphin.co.za/">Winch Planning and Sizing</a> &middot; <a href="https://ropes.psyphin.co.za/">Ropes and Shackles</a> &middot; <a href="https://towing.psyphin.co.za/">SA Towing Check</a>.</p>
+      <p class="offline-line"><strong>Works offline</strong> <span id="offline-state">once you've opened it with signal.</span><span class="install" id="install" hidden> <button type="button" class="install-button" id="install-button">Add to home screen</button><span class="install-help" id="install-help" hidden></span></span></p>
       <p>&copy; <span id="year"></span> PsyPhin</p>
     </div>
   </footer>
@@ -242,6 +241,17 @@
   <script src="js/app.js"></script>
   <script src="js/circuit.js"></script>
 
+  <script src="js/install.js"></script>
+  <script>
+    // Save the page on this device so it opens with no signal, and say so once that has happened.
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.ready.then(function () {
+        var el = document.getElementById("offline-state");
+        if (el) { el.textContent = "and is saved on this device now, so it opens with no signal."; }
+      });
+    }
+  </script>
   <!-- GoatCounter: cookie-free page-visit stats at https://psyphin.goatcounter.com/ (never sees form inputs) -->
   <!-- Shared with psyphin.co.za: prefix paths with the host so this site's "/" is counted separately -->
   <script>window.goatcounter = { path: function (p) { return location.host + p; } };</script>
